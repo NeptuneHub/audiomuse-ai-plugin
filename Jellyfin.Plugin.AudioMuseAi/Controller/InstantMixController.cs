@@ -14,6 +14,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Querying;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -26,6 +27,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
     /// original action from routing so this controller handles requests instead.
     /// </summary>
     [ApiController]
+    [Authorize]
     [ApiExplorerSettings(IgnoreApi = true)]
     public class InstantMixController : ControllerBase
     {

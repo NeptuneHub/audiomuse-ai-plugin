@@ -140,7 +140,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Services
 
             if (!string.IsNullOrWhiteSpace(eliminate_duplicates))
             {
-                query.Add($"eliminate_duplicates={eliminate_duplicates.ToLowerInvariant()}");
+                query.Add($"eliminate_duplicates={Uri.EscapeDataString(eliminate_duplicates.ToLowerInvariant())}");
             }
 
             var url = "/api/similar_tracks";
@@ -226,19 +226,19 @@ namespace Jellyfin.Plugin.AudioMuseAi.Services
         /// <inheritdoc />
         public Task<HttpResponseMessage> GetTaskStatusAsync(string task_id, CancellationToken cancellationToken)
         {
-            return _http.GetAsync($"/api/status/{task_id}", cancellationToken);
+            return _http.GetAsync($"/api/status/{Uri.EscapeDataString(task_id)}", cancellationToken);
         }
 
         /// <inheritdoc />
         public Task<HttpResponseMessage> CancelTaskAsync(string task_id, CancellationToken cancellationToken)
         {
-            return _http.PostAsync($"/api/cancel/{task_id}", null, cancellationToken);
+            return _http.PostAsync($"/api/cancel/{Uri.EscapeDataString(task_id)}", null, cancellationToken);
         }
 
         /// <inheritdoc />
         public Task<HttpResponseMessage> CancelAllTasksByTypeAsync(string task_type_prefix, CancellationToken cancellationToken)
         {
-            return _http.PostAsync($"/api/cancel_all/{task_type_prefix}", null, cancellationToken);
+            return _http.PostAsync($"/api/cancel_all/{Uri.EscapeDataString(task_type_prefix)}", null, cancellationToken);
         }
 
         /// <inheritdoc />

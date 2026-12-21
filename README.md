@@ -144,6 +144,11 @@ sudo apt-get install -y dotnet-sdk-8.0
 ## API CALL EXAMPLE
 Below some API call example that you can run from linux cli, just remember to put in **YOUR-JELLYFIN-URL:PORT** and **YOUR-JELLYFIN-API-TOKEN**. For integration in a front-end you probably will not need the token because you will use the login session of the user.
 
+> [!IMPORTANT]
+> - Every plugin endpoint requires an authenticated Jellyfin user (a login session or the `Authorization` token used in the examples below). Anonymous requests are rejected with `401`.
+> - These endpoints require a Jellyfin administrator: `test_connection`, `analysis`, `clustering`, `cancel/{task_id}` and `cancel_all/{task_type_prefix}`.
+> - `chat/playlist` only accepts the `ai_provider`, `ai_model`, `ollama_server_url` and `openai_server_url` fields from a Jellyfin administrator; other users get `403` when they send any of them.
+
 For a more complete documentation rembemer to see the [AudioAMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI) repo and also remember that the AudioMuse-AI API have an apiddocs that you can use like **http://YOUR-AUDIOMUSE-URL:PORT/apidocs/**. 
 
 The aims is to replicate them 1:1, if this dosen't happen please feel a detailed issue (maybe with an example of call directly to AudioMuse-AI API and the different call to the AudioMuse-AI-Plugin API for check).

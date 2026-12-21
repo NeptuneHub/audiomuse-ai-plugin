@@ -7,6 +7,9 @@ using Jellyfin.Plugin.AudioMuseAi.Configuration;
 using Jellyfin.Plugin.AudioMuseAi.Models;
 using Jellyfin.Plugin.AudioMuseAi.Services;
 using System.Net.Http;
+using MediaBrowser.Common.Api;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 
@@ -14,11 +17,18 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
 {
     /// <summary>
     /// The AudioMuse AI API controller.
+    /// The backend sees every proxied call as an admin (the configured API token), so access
+    /// has to be enforced here: any Jellyfin user by default, administrators where marked.
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("AudioMuseAI")]
     public class AudioMuseController : ControllerBase
     {
+        // Chat fields that choose where the backend sends its LLM request and API key.
+        // The backend allows them for admins only, and it cannot tell who is calling.
+        private static readonly string[] _adminOnlyChatFields = { "ai_provider", "ai_model", "ollama_server_url", "openai_server_url" };
+
         private readonly IAudioMuseService _svc;
         private readonly IHttpClientFactory _httpClientFactory;
 
@@ -92,6 +102,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>An <see cref="IActionResult"/> with the test result.</returns>
         [HttpPost("test_connection")]
+        [Authorize(Policy = Policies.RequiresElevation)]
         public async Task<IActionResult> TestConnection([FromBody] string backendUrl, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(backendUrl))
@@ -163,6 +174,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A <see cref="ContentResult"/> containing the response from the backend.</returns>
         [HttpPost("analysis")]
+        [Authorize(Policy = Policies.RequiresElevation)]
         public async Task<IActionResult> StartAnalysis([FromBody] object payload, CancellationToken cancellationToken)
         {
             var json = JsonSerializer.Serialize(payload);
@@ -183,6 +195,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A <see cref="ContentResult"/> containing the response from the backend.</returns>
         [HttpPost("clustering")]
+        [Authorize(Policy = Policies.RequiresElevation)]
         public async Task<IActionResult> StartClustering([FromBody] object payload, CancellationToken cancellationToken)
         {
             var json = JsonSerializer.Serialize(payload);
@@ -399,6 +412,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A <see cref="ContentResult"/> containing the response from the backend.</returns>
         [HttpPost("cancel/{task_id}")]
+        [Authorize(Policy = Policies.RequiresElevation)]
         public async Task<IActionResult> CancelTask(string task_id, CancellationToken cancellationToken)
         {
             var resp = await _svc.CancelTaskAsync(task_id, cancellationToken).ConfigureAwait(false);
@@ -418,6 +432,7 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A <see cref="ContentResult"/> containing the response from the backend.</returns>
         [HttpPost("cancel_all/{task_type_prefix}")]
+        [Authorize(Policy = Policies.RequiresElevation)]
         public async Task<IActionResult> CancelAllTasksByType(string task_type_prefix, CancellationToken cancellationToken)
         {
             var resp = await _svc.CancelAllTasksByTypeAsync(task_type_prefix, cancellationToken).ConfigureAwait(false);
@@ -513,8 +528,18 @@ namespace Jellyfin.Plugin.AudioMuseAi.Controller
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>A <see cref="ContentResult"/> containing the response from the backend.</returns>
         [HttpPost("chat/playlist")]
-        public async Task<IActionResult> PostChatPlaylist([FromBody] object payload, CancellationToken cancellationToken)
+        public async Task<IActionResult> PostChatPlaylist([FromBody] JsonElement payload, CancellationToken cancellationToken)
         {
+            if (payload.ValueKind != JsonValueKind.Object)
+            {
+                return BadRequest("A JSON object is required.");
+            }
+
+            if (!User.IsInRole("Administrator") && payload.EnumerateObject().Any(p => _adminOnlyChatFields.Contains(p.Name)))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, "Only an administrator can change the AI provider, model or server URL.");
+            }
+
             var json = JsonSerializer.Serialize(payload);
             var resp = await _svc.PostChatPlaylistAsync(json, cancellationToken).ConfigureAwait(false);
             var body = await resp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);

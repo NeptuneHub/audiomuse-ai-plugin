@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/NeptuneHub/audiomuse-ai-plugin/master/Jellyfin.Plugin.AudioMuseAi/audiomuseai.png",
     "versions": [
       {
+        "version": "12.2.0.0",
+        "changelog": "- fix (ab4408a)\n- Merge pull request #28 from NeptuneHub/docs/music-assistant-provider-link (9d238bb)\n- docs: link to the Music Assistant setup guide (c83f274)\n- readme update for new smart fade docs (e924b52)\n- Merge branch 'master' of https://github.com/NeptuneHub/audiomuse-ai-plugin (da800ef)\n- radme.md - update transition api (ee59b32)\n- Update README with AudioMuse-AI v3.7.3 details (7aa85cc)\n- readme update (29bc5cf)\n- ci: Update manifest.json for release v12.1.0 (65c4f35)",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/NeptuneHub/audiomuse-ai-plugin/releases/download/v12.2.0/audiomuse-ai_12.2.0.0.zip",
+        "checksum": "2eff4f92017ba7be50eb2651c2fb4d67",
+        "timestamp": "2026-12-21T21:52:56Z"
+      },
+      {
         "version": "12.1.0.0",
         "changelog": "- smart_fade and transition api proxy (62955d1)\n- Add link to AudioMuse-AI third party plugins catalog (d736abc)\n- Fix typos and improve repository list formatting (3bcb512)\n- ci: Update manifest.json for release v12.0.0 (5e6059f)",
         "targetAbi": "12.0.0.0",
